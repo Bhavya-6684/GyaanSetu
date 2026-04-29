@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Mentor Connect — GyanSetu</title>
+  <meta name="description" content="Connect directly with expert mentors on GyanSetu. Chat, get guidance, and learn from those who lived it."/>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="css/pages.css"/>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <!-- HERO -->
+  <section class="mentor-hero">
+    <div class="glow-orb glow-purple" style="width:350px;height:350px;top:-80px;left:-80px;opacity:0.6"></div>
+    <div class="glow-orb glow-amber" style="width:250px;height:250px;bottom:-50px;right:-50px;opacity:0.5"></div>
+    <div class="container" style="position:relative;z-index:1">
+      <span class="section-eyebrow">Personal Guidance</span>
+      <h1>Connect with a <span class="text-gradient">Real Mentor</span></h1>
+      <p>Find experts across 8 domains. Chat directly, ask questions, and get guidance from people who spent decades mastering their craft.</p>
+      <!-- Domain quick filters -->
+      <div class="filter-tabs" style="margin-top:1.5rem">
+        <button class="mentor-filter-tab filter-tab active" data-domain="All">All Domains</button>
+        <button class="mentor-filter-tab filter-tab" data-domain="Technology">💻 Tech</button>
+        <button class="mentor-filter-tab filter-tab" data-domain="Finance">💰 Finance</button>
+        <button class="mentor-filter-tab filter-tab" data-domain="Arts & Crafts">🎨 Arts</button>
+        <button class="mentor-filter-tab filter-tab" data-domain="Music">🎵 Music</button>
+        <button class="mentor-filter-tab filter-tab" data-domain="Wellness">🧘 Wellness</button>
+        <button class="mentor-filter-tab filter-tab" data-domain="Language">🗣️ Language</button>
+        <button class="mentor-filter-tab filter-tab" data-domain="Cooking">🍛 Cooking</button>
+        <button class="mentor-filter-tab filter-tab" data-domain="Business">🚀 Business</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN LAYOUT -->
+  <section style="padding:2rem 0 4rem">
+    <div class="container">
+      <div class="mentor-page-layout">
+
+        <!-- MENTOR DOMAINS AREA -->
+        <div class="mentors-area" id="domainsContainer">
+          <!-- Injected by mentor-connect.js -->
+        </div>
+
+        <!-- CHAT PANEL -->
+        <div class="chat-panel" id="chatPanel">
+          <div class="chat-header">
+            <div class="chat-header-avatar" id="chatHeaderAvatar" style="background:rgba(124,92,252,0.2);font-size:1.2rem">💬</div>
+            <div class="chat-header-info">
+              <div class="name" id="chatMentorName">Select a Mentor</div>
+              <div class="status" id="chatMentorStatus" style="color:var(--text-faint)">Choose a mentor to start chatting</div>
+            </div>
+          </div>
+
+          <!-- Empty state -->
+          <div class="chat-empty" id="chatEmpty">
+            <div class="chat-empty-icon">💬</div>
+            <h3>Start a Conversation</h3>
+            <p>Click on any mentor card to begin your personalized guidance session.</p>
+          </div>
+
+          <!-- Messages container (hidden until mentor selected) -->
+          <div class="chat-messages" id="chatMessages" style="display:none">
+            <!-- Messages injected by JS -->
+          </div>
+
+          <!-- Input area -->
+          <div class="chat-input-area">
+            <input
+              type="text"
+              class="chat-input"
+              id="chatInput"
+              placeholder="Select a mentor to start chatting..."
+              disabled
+            />
+            <button class="chat-send" id="chatSendBtn" disabled title="Send message">
+              ➤
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script src="js/global.js"></script>
+<script src="js/mentor-connect.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Join GyanSetu — Create Your Account</title>
+  <meta name="description" content="Sign up on GyanSetu as a learner or mentor. Exchange skills across generations."/>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="css/pages.css"/>
+</head>
+<body>
+<div class="auth-page">
+  <!-- LEFT -->
+  <div class="auth-left">
+    <div class="glow-orb glow-purple auth-left-orb1"></div>
+    <div class="glow-orb glow-amber auth-left-orb2"></div>
+    <div class="auth-brand">
+      <div class="auth-brand-logo">🎓</div>
+      <h1><span class="text-gradient">GyanSetu</span></h1>
+      <p>Join thousands of retired professionals and young learners exchanging skills that textbooks can't teach.</p>
+      <div style="margin-top:2.5rem;display:flex;flex-direction:column;gap:1rem">
+        <div class="auth-pill" style="justify-content:flex-start;gap:0.75rem;border-radius:var(--r-lg)">
+          <span style="font-size:1.2rem">🧑‍🏫</span>
+          <div><div style="font-weight:700;font-size:0.88rem">480+ Expert Mentors</div><div style="font-size:0.78rem;color:var(--text-muted)">Average 35 years experience</div></div>
+        </div>
+        <div class="auth-pill" style="justify-content:flex-start;gap:0.75rem;border-radius:var(--r-lg)">
+          <span style="font-size:1.2rem">📚</span>
+          <div><div style="font-weight:700;font-size:0.88rem">200+ Courses</div><div style="font-size:0.78rem;color:var(--text-muted)">Free &amp; Paid options available</div></div>
+        </div>
+        <div class="auth-pill" style="justify-content:flex-start;gap:0.75rem;border-radius:var(--r-lg)">
+          <span style="font-size:1.2rem">💬</span>
+          <div><div style="font-weight:700;font-size:0.88rem">Live Chat Mentoring</div><div style="font-size:0.78rem;color:var(--text-muted)">Connect directly with experts</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+      <h2>Create your account</h2>
+      <p class="sub">Already have an account? <a href="login.html">Sign in</a></p>
+
+      <form class="auth-form" id="registerForm" novalidate>
+        <!-- Role picker -->
+        <div class="form-group">
+          <label class="form-label">I am joining as...</label>
+          <div class="role-picker">
+            <div class="role-card" data-role="learner" id="roleLearner">
+              <div class="check">✓</div>
+              <span class="role-card-icon">🎓</span>
+              <div class="role-card-title">A Learner</div>
+              <div class="role-card-desc">I want to learn new skills from experienced mentors</div>
+            </div>
+            <div class="role-card" data-role="mentor" id="roleMentor">
+              <div class="check">✓</div>
+              <span class="role-card-icon">🧑‍🏫</span>
+              <div class="role-card-title">A Mentor</div>
+              <div class="role-card-desc">I want to share my expertise and guide others</div>
+            </div>
+          </div>
+          <span class="form-error" id="roleError"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="name">Full Name</label>
+          <input type="text" id="name" class="form-input" placeholder="e.g. Sunita Krishnan" autocomplete="name"/>
+          <span class="form-error" id="nameError"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input type="email" id="email" class="form-input" placeholder="you@example.com" autocomplete="email"/>
+          <span class="form-error" id="emailError"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="password" class="form-input" placeholder="Min. 6 characters" autocomplete="new-password"/>
+            <button type="button" class="pass-toggle" id="passToggle" title="Toggle password">👁</button>
+          </div>
+          <span class="form-error" id="passwordError"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirmPassword">Confirm Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="confirmPassword" class="form-input" placeholder="Repeat your password" autocomplete="new-password"/>
+            <button type="button" class="pass-toggle" id="confirmPassToggle" title="Toggle password">👁</button>
+          </div>
+          <span class="form-error" id="confirmError"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:0.85rem;font-size:1rem">
+          Create Account — It's Free 🎉
+        </button>
+
+        <p style="font-size:0.75rem;color:var(--text-faint);text-align:center;line-height:1.7">
+          By signing up, you agree to our <a href="#" style="color:var(--primary-light)">Terms of Service</a> and <a href="#" style="color:var(--primary-light)">Privacy Policy</a>.
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="js/global.js"></script>
+<script src="js/auth.js"></script>
+<script>
+// Pre-select role from URL param
+document.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('role') === 'mentor') {
+    document.querySelector('[data-role="mentor"]').click();
+  }
+});
+</script>
+</body>
+</html>

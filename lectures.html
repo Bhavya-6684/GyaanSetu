@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Free Lectures — GyanSetu</title>
+  <meta name="description" content="Watch free recorded lectures from retired experts on GyanSetu. No sign up required for free content."/>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="css/pages.css"/>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <!-- FREE LECTURES SECTION -->
+  <div id="freeLecturesSection">
+    <section class="courses-hero">
+      <div class="glow-orb glow-purple" style="width:300px;height:300px;top:-60px;right:-60px;opacity:0.5"></div>
+      <div class="container" style="position:relative;z-index:1">
+        <span class="section-eyebrow">100% Free</span>
+        <h1>Free <span class="text-gradient">Recorded Lectures</span></h1>
+        <p>Real wisdom, zero cost. Watch anytime, anywhere. No enrollment required.</p>
+        <div class="courses-search-bar">
+          <input type="text" id="lectureSearch" placeholder="Search lectures, instructors..."/>
+          <button class="btn btn-primary">🔍</button>
+        </div>
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="All">All</button>
+          <button class="filter-tab" data-filter="Technology">💻 Tech</button>
+          <button class="filter-tab" data-filter="Finance">💰 Finance</button>
+          <button class="filter-tab" data-filter="Wellness">🧘 Wellness</button>
+          <button class="filter-tab" data-filter="Arts & Crafts">🎨 Arts</button>
+          <button class="filter-tab" data-filter="Music">🎵 Music</button>
+          <button class="filter-tab" data-filter="Cooking">🍛 Cooking</button>
+          <button class="filter-tab" data-filter="Language">🗣️ Language</button>
+          <button class="filter-tab" data-filter="Business">🚀 Business</button>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:2rem 0 4rem">
+      <div class="container">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem" id="lecturesGrid">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- COURSE LECTURES PLAYER SECTION -->
+  <div id="lecturesSection" style="display:none">
+    <div class="courses-hero" style="padding:2.5rem 0 2rem">
+      <div class="container" style="position:relative;z-index:1">
+        <a href="courses.html" class="btn btn-ghost btn-sm" style="margin-bottom:1rem">← Back to Courses</a>
+        <h1 style="font-size:1.8rem">Course Lectures</h1>
+      </div>
+    </div>
+    <div class="container">
+      <div class="lectures-layout">
+        <!-- Lecture list -->
+        <div>
+          <div style="margin-bottom:1.25rem;font-weight:700;font-size:1rem">Course Content</div>
+          <div class="lecture-list" id="lectureList"></div>
+        </div>
+        <!-- Player -->
+        <div id="playerSection" style="display:none">
+          <div class="video-player">
+            <div class="video-thumb" id="videoThumb">
+              <div class="play-btn" id="playBtnMain">▶</div>
+            </div>
+            <div class="video-info">
+              <div class="video-title" id="playerTitle">Select a lecture</div>
+              <div style="font-size:0.78rem;color:var(--text-muted);margin:0.4rem 0 0.75rem;display:flex;gap:1rem">
+                <span id="playerDuration">—</span>
+              </div>
+              <div class="video-desc" id="playerDesc">Choose a lecture from the list to start learning.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- LECTURE MODAL -->
+<div class="modal-overlay" id="lectureModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <h2 class="modal-title" id="lModalTitle">Lecture</h2>
+      <button class="modal-close">✕</button>
+    </div>
+    <div style="height:160px;background:linear-gradient(135deg,#1a0d3a,#0d1a2e);border-radius:var(--r-lg);display:flex;align-items:center;justify-content:center;font-size:4rem;margin-bottom:1.5rem;position:relative" id="lModalEmoji">
+      🎓
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+        <div class="play-btn" onclick="showToast('Playing!','Enjoy this free lecture 🎬','success')">▶</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.75rem;margin-bottom:1rem;flex-wrap:wrap">
+      <span class="badge badge-free">FREE</span>
+      <span id="lModalInstructor" style="font-size:0.82rem;color:var(--text-muted)"></span>
+    </div>
+    <div style="display:flex;gap:1.5rem;margin-bottom:1.25rem;font-size:0.82rem;color:var(--text-muted)">
+      <span id="lModalDuration"></span>
+      <span id="lModalViews"></span>
+    </div>
+    <p id="lModalDesc" style="color:var(--text-muted);font-size:0.88rem;line-height:1.8;margin-bottom:1.5rem"></p>
+    <button class="btn btn-primary" style="width:100%" onclick="showToast('Playing!','Enjoy this free lecture 🎬','success');closeModal('lectureModal')">
+      ▶ Watch Now — It's Free
+    </button>
+  </div>
+</div>
+
+<script src="js/global.js"></script>
+<script src="js/lectures.js"></script>
+</body>
+</html>

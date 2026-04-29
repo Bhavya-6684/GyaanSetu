@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Sign In — GyanSetu</title>
+  <meta name="description" content="Sign in to your GyanSetu account to continue learning and connecting."/>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="css/pages.css"/>
+</head>
+<body>
+<div class="auth-page">
+  <!-- LEFT BRAND PANEL -->
+  <div class="auth-left">
+    <div class="glow-orb glow-purple auth-left-orb1"></div>
+    <div class="glow-orb glow-amber auth-left-orb2"></div>
+    <div class="auth-brand">
+      <div class="auth-brand-logo">🎓</div>
+      <h1><span class="text-gradient">GyanSetu</span></h1>
+      <p>Where retired professionals share decades of real-world wisdom with the next generation.</p>
+      <div class="auth-illustration">
+        <div class="auth-pill">💻 Technology</div>
+        <div class="auth-pill">💰 Finance</div>
+        <div class="auth-pill">🎨 Arts</div>
+        <div class="auth-pill">🎵 Music</div>
+        <div class="auth-pill">🧘 Wellness</div>
+        <div class="auth-pill">🍛 Cooking</div>
+        <div class="auth-pill">🚀 Business</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT FORM PANEL -->
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+      <h2>Welcome back 👋</h2>
+      <p class="sub">Don't have an account? <a href="register.html">Sign up free</a></p>
+
+      <form class="auth-form" id="loginForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input type="email" id="email" class="form-input" placeholder="you@example.com" autocomplete="email"/>
+          <span class="form-error" id="emailError"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="password" class="form-input" placeholder="Min. 6 characters" autocomplete="current-password"/>
+            <button type="button" class="pass-toggle" id="passToggle" title="Toggle password">👁</button>
+          </div>
+          <span class="form-error" id="passwordError"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:0.85rem;font-size:1rem;margin-top:0.5rem">
+          Sign In
+        </button>
+
+        <div class="auth-divider">or try a demo account</div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+          <button type="button" class="btn btn-ghost" id="demoLearnerBtn">
+            🎓 Demo Learner
+          </button>
+          <button type="button" class="btn btn-ghost" id="demoMentorBtn">
+            🧑‍🏫 Demo Mentor
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="js/global.js"></script>
+<script src="js/auth.js"></script>
+<script>
+// Demo accounts
+document.addEventListener('DOMContentLoaded', () => {
+  const demos = {
+    learner: { id:'demo_learner', name:'Arjun Kapoor', email:'arjun@demo.com', password:'demo123', role:'learner', enrolled:[], progress:{} },
+    mentor: { id:'demo_mentor', name:'Prof. Ramesh Iyer', email:'ramesh@demo.com', password:'demo123', role:'mentor', enrolled:[], progress:{} },
+  };
+
+  function loginDemo(role) {
+    const users = GS.getUsers();
+    if (!users.find(u => u.email === demos[role].email)) {
+      users.push(demos[role]);
+      GS.saveUsers(users);
+    }
+    GS.saveUser(demos[role]);
+    showToast('Demo Login', `Logged in as ${demos[role].name}`, 'success');
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 800);
+  }
+
+  document.getElementById('demoLearnerBtn').addEventListener('click', () => loginDemo('learner'));
+  document.getElementById('demoMentorBtn').addEventListener('click', () => loginDemo('mentor'));
+});
+</script>
+</body>
+</html>

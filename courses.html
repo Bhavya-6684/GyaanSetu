@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Browse Courses — GyanSetu</title>
+  <meta name="description" content="Browse 200+ courses taught by retired experts across Technology, Finance, Arts, Music, Wellness and more."/>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="css/pages.css"/>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <!-- HERO -->
+  <section class="courses-hero">
+    <div class="glow-orb glow-purple" style="width:350px;height:350px;top:-80px;right:-80px;opacity:0.6"></div>
+    <div class="container" style="position:relative;z-index:1">
+      <span class="section-eyebrow">200+ Courses</span>
+      <h1>Learn From Those <span class="text-gradient">Who Lived It</span></h1>
+      <p>Courses taught by retired professionals with decades of real-world experience. Free &amp; Paid options available.</p>
+      <div class="courses-search-bar">
+        <input type="text" id="courseSearch" placeholder="Search courses, mentors, topics..."/>
+        <button class="btn btn-primary">🔍 Search</button>
+      </div>
+      <div class="filter-tabs">
+        <button class="filter-tab active" data-filter="All">All Domains</button>
+        <button class="filter-tab" data-filter="Technology">💻 Technology</button>
+        <button class="filter-tab" data-filter="Finance">💰 Finance</button>
+        <button class="filter-tab" data-filter="Arts &amp; Crafts">🎨 Arts &amp; Crafts</button>
+        <button class="filter-tab" data-filter="Music">🎵 Music</button>
+        <button class="filter-tab" data-filter="Wellness">🧘 Wellness</button>
+        <button class="filter-tab" data-filter="Language">🗣️ Language</button>
+        <button class="filter-tab" data-filter="Cooking">🍛 Cooking</button>
+        <button class="filter-tab" data-filter="Business">🚀 Business</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- COURSES GRID -->
+  <section style="padding:0">
+    <div class="container">
+      <div class="courses-grid" id="coursesGrid">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Fallback Payment Modal (used on file:// / local testing) -->
+<div class="modal-overlay" id="fallbackPayModal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <h2 class="modal-title">Complete Payment</h2>
+      <button class="modal-close">&#10005;</button>
+    </div>
+    <!-- Summary -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1rem;margin-bottom:1.25rem">
+      <div style="display:flex;justify-content:space-between;font-size:0.85rem;color:var(--text-muted);margin-bottom:0.4rem">
+        <span>Course</span><span id="fbModalCourse" style="max-width:200px;text-align:right;font-size:0.78rem">—</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:0.85rem;color:var(--text-muted);margin-bottom:0.4rem">
+        <span>Amount</span><span id="fbModalPrice">—</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:1rem;border-top:1px solid var(--border);padding-top:0.6rem;margin-top:0.4rem">
+        <span>Total</span><span id="fbModalTotal" style="color:var(--amber)">—</span>
+      </div>
+    </div>
+    <!-- Card fields -->
+    <div style="display:flex;flex-direction:column;gap:0.9rem">
+      <div class="form-group">
+        <label class="form-label">Card Number</label>
+        <input type="text" id="fbCardNum" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19"/>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+        <div class="form-group">
+          <label class="form-label">Expiry</label>
+          <input type="text" id="fbExpiry" class="form-input" placeholder="MM/YY" maxlength="5"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">CVV</label>
+          <input type="password" id="fbCvv" class="form-input" placeholder="&bull;&bull;&bull;" maxlength="4"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Name on Card</label>
+        <input type="text" id="fbName" class="form-input" placeholder="Full Name"/>
+      </div>
+      <button class="btn btn-amber" style="width:100%;padding:0.85rem;font-size:1rem" id="fbConfirmBtn">
+        &#128274; Pay &amp; Enroll Now
+      </button>
+      <p style="font-size:0.72rem;color:var(--text-faint);text-align:center">
+        &#128274; Secured &bull; Deploy to web for live Razorpay payments
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Razorpay SDK (used automatically when site is deployed on http/https) -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="js/global.js"></script>
+<script src="js/courses.js"></script>
+</body>
+</html>

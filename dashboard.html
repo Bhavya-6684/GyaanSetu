@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Dashboard — GyanSetu</title>
+  <meta name="description" content="Your personal GyanSetu learning dashboard."/>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="css/pages.css"/>
+</head>
+<body>
+<div class="page-wrapper">
+  <div class="dash-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-link active" onclick="showSection('overview')">
+        <span class="icon">📊</span> Overview
+      </div>
+      <div class="sidebar-link" onclick="showSection('enrolled')">
+        <span class="icon">📚</span> My Courses
+      </div>
+      <div class="sidebar-link" onclick="window.location.href='courses.html'">
+        <span class="icon">🔍</span> Browse Courses
+      </div>
+      <div class="sidebar-link" onclick="window.location.href='lectures.html'">
+        <span class="icon">🎬</span> Free Lectures
+      </div>
+      <div class="sidebar-link" onclick="window.location.href='mentor-connect.html'">
+        <span class="icon">💬</span> Mentor Connect
+      </div>
+      <div style="flex:1"></div>
+      <div class="sidebar-link" onclick="GS.logout()" style="margin-bottom:0.5rem">
+        <span class="icon">🚪</span> Log Out
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="dash-main">
+
+      <!-- Overview Section -->
+      <div id="section-overview">
+        <div class="dash-header">
+          <h1 class="dash-greeting" id="dashGreeting">Good morning! 👋</h1>
+          <p class="dash-sub" id="dashSub">Here's what's happening on your learning journey.</p>
+        </div>
+
+        <div class="dash-stats animate-in">
+          <div class="dash-stat-card">
+            <div class="icon">📚</div>
+            <div class="val text-gradient" id="enrolledCount">0</div>
+            <div class="lbl">Courses Enrolled</div>
+          </div>
+          <div class="dash-stat-card">
+            <div class="icon">✅</div>
+            <div class="val text-gradient" id="completedCount">0</div>
+            <div class="lbl">Completed</div>
+          </div>
+          <div class="dash-stat-card">
+            <div class="icon">⏱</div>
+            <div class="val text-gradient" id="hoursCount">0</div>
+            <div class="lbl">Hours Learned</div>
+          </div>
+          <div class="dash-stat-card">
+            <div class="icon">⭐</div>
+            <div class="val text-gradient">4.9</div>
+            <div class="lbl">Avg. Rating</div>
+          </div>
+        </div>
+
+        <div class="dash-section-title animate-in">
+          <span>Continue Learning</span>
+          <a href="courses.html" class="btn btn-ghost btn-sm">Browse More</a>
+        </div>
+        <div class="enrolled-grid animate-in" id="enrolledCoursesGrid">
+          <!-- Injected by JS -->
+        </div>
+
+        <div class="dash-section-title animate-in">
+          <span>Recommended for You</span>
+        </div>
+        <div class="enrolled-grid animate-in" id="recommendedGrid">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- My Courses Section -->
+      <div id="section-enrolled" style="display:none">
+        <div class="dash-header">
+          <h1 class="dash-greeting">My Courses 📚</h1>
+          <p class="dash-sub">All the courses you're enrolled in.</p>
+        </div>
+        <div class="enrolled-grid animate-in" id="allEnrolledGrid"></div>
+        <div id="noCoursesMsg" style="display:none;text-align:center;padding:4rem;color:var(--text-muted)">
+          <div style="font-size:3rem;margin-bottom:1rem">📚</div>
+          <h3 style="margin-bottom:0.5rem">No courses yet</h3>
+          <p style="margin-bottom:1.5rem">Start your learning journey today!</p>
+          <a href="courses.html" class="btn btn-primary">Browse Courses</a>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="js/global.js"></script>
+<script src="js/courses.js"></script>
+<script>
+const COURSE_COLORS_DASH = {
+  Technology:'linear-gradient(135deg,#1e3a5f,#0d1a2e)',
+  Finance:'linear-gradient(135deg,#1a3d1a,#0d200d)',
+  'Arts & Crafts':'linear-gradient(135deg,#3d1a5e,#1a0d2e)',
+  Music:'linear-gradient(135deg,#3d1a1a,#200d0d)',
+  Wellness:'linear-gradient(135deg,#1a3d30,#0d2018)',
+  Language:'linear-gradient(135deg,#3d301a,#20180d)',
+  Cooking:'linear-gradient(135deg,#3d2a1a,#201208)',
+  Business:'linear-gradient(135deg,#1a2a3d,#0d1420)',
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!GS.requireAuth()) return;
+  buildNavbar('dashboard');
+
+  const user = GS.getUser();
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('dashGreeting').textContent = `${greeting}, ${user.name.split(' ')[0]}! 👋`;
+  document.getElementById('dashSub').textContent =
+    user.role === 'mentor'
+      ? 'Welcome back, mentor. Your students are waiting for your wisdom.'
+      : "Here's what's happening on your learning journey.";
+
+  renderDashboard();
+});
+
+function renderDashboard() {
+  const user = GS.getUser();
+  const enrolled = user.enrolled || [];
+  const progress = user.progress || {};
+
+  document.getElementById('enrolledCount').textContent = enrolled.length;
+  document.getElementById('completedCount').textContent = enrolled.filter(id => (progress[id] || 0) >= 100).length;
+  document.getElementById('hoursCount').textContent = Math.floor(enrolled.length * 3.5);
+
+  // Continue learning grid
+  const grid = document.getElementById('enrolledCoursesGrid');
+  const enrolledCourses = COURSES.filter(c => enrolled.includes(c.id)).slice(0, 4);
+
+  if (enrolledCourses.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1;padding:2rem;text-align:center;color:var(--text-muted)">
+      <p>No courses yet. <a href="courses.html" style="color:var(--primary-light);font-weight:600">Browse courses →</a></p>
+    </div>`;
+  } else {
+    grid.innerHTML = enrolledCourses.map(c => {
+      const pct = progress[c.id] || 0;
+      const bg = COURSE_COLORS_DASH[c.domain] || 'linear-gradient(135deg,#1a1a3d,#0d0d20)';
+      return `<div class="enrolled-card" onclick="window.location.href='lectures.html?course=${c.id}'" style="cursor:pointer">
+        <div class="enrolled-thumb" style="background:${bg}">${c.emoji}</div>
+        <div class="enrolled-body">
+          <div class="enrolled-title">${c.title}</div>
+          <div class="enrolled-meta">👤 ${c.instructor}</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="progress-label">${pct}% complete</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Recommended
+  const recGrid = document.getElementById('recommendedGrid');
+  const notEnrolled = COURSES.filter(c => !enrolled.includes(c.id)).slice(0, 4);
+  recGrid.innerHTML = notEnrolled.map(c => {
+    const bg = COURSE_COLORS_DASH[c.domain] || 'linear-gradient(135deg,#1a1a3d,#0d0d20)';
+    return `<div class="enrolled-card" onclick="window.location.href='courses.html'" style="cursor:pointer">
+      <div class="enrolled-thumb" style="background:${bg}">${c.emoji}</div>
+      <div class="enrolled-body">
+        <div class="enrolled-title">${c.title}</div>
+        <div class="enrolled-meta">👤 ${c.instructor} · ${c.type === 'free' ? '<span style="color:var(--emerald)">FREE</span>' : '₹' + c.price}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // All enrolled section
+  const allGrid = document.getElementById('allEnrolledGrid');
+  if (enrolled.length === 0) {
+    document.getElementById('noCoursesMsg').style.display = 'block';
+    allGrid.style.display = 'none';
+  } else {
+    allGrid.innerHTML = COURSES.filter(c => enrolled.includes(c.id)).map(c => {
+      const pct = progress[c.id] || 0;
+      const bg = COURSE_COLORS_DASH[c.domain] || 'linear-gradient(135deg,#1a1a3d,#0d0d20)';
+      return `<div class="enrolled-card" onclick="window.location.href='lectures.html?course=${c.id}'" style="cursor:pointer">
+        <div class="enrolled-thumb" style="background:${bg}">${c.emoji}</div>
+        <div class="enrolled-body">
+          <div class="enrolled-title">${c.title}</div>
+          <div class="enrolled-meta">👤 ${c.instructor}</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="progress-label">${pct}% complete · ${c.lessons} lessons</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function showSection(name) {
+  document.querySelectorAll('[id^="section-"]').forEach(el => el.style.display = 'none');
+  document.getElementById(`section-${name}`).style.display = 'block';
+  document.querySelectorAll('.sidebar-link').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+</script>
+</body>
+</html>
