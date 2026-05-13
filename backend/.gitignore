@@ -1,0 +1,5 @@
+node_modules/
+gyansetu-db.json
+*.db
+*.db-journal
+*.sqlite

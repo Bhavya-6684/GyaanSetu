@@ -6,18 +6,18 @@
   <title>Dashboard — GyanSetu</title>
   <meta name="description" content="Your personal GyanSetu learning dashboard."/>
   <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="css/chatbot.css"/>
   <link rel="stylesheet" href="css/pages.css"/>
 </head>
 <body>
 <div class="page-wrapper">
   <div class="dash-layout">
 
-    <!-- SIDEBAR -->
     <aside class="sidebar">
-      <div class="sidebar-link active" onclick="showSection('overview')">
+      <div class="sidebar-link active" id="sb-overview" onclick="showSection('overview',this)">
         <span class="icon">📊</span> Overview
       </div>
-      <div class="sidebar-link" onclick="showSection('enrolled')">
+      <div class="sidebar-link" id="sb-enrolled" onclick="showSection('enrolled',this)">
         <span class="icon">📚</span> My Courses
       </div>
       <div class="sidebar-link" onclick="window.location.href='courses.html'">
@@ -26,8 +26,24 @@
       <div class="sidebar-link" onclick="window.location.href='lectures.html'">
         <span class="icon">🎬</span> Free Lectures
       </div>
-      <div class="sidebar-link" onclick="window.location.href='mentor-connect.html'">
-        <span class="icon">💬</span> Mentor Connect
+      <div class="sidebar-link" id="sb-rewards" onclick="showSection('rewards',this)">
+        <span class="icon">🎁</span> My Rewards
+      </div>
+      <div class="sidebar-link" id="sb-certificates" onclick="showSection('certificates',this)">
+        <span class="icon">🎓</span> Certificates
+      </div>
+      <div class="sidebar-link" id="sb-wallet" onclick="showSection('wallet',this)">
+        <span class="icon">🪙</span> Coin Wallet
+      </div>
+      <!-- Mentor-only links (shown by JS) -->
+      <div id="mentorSidebarLinks" style="display:none">
+        <div class="sidebar-section">Mentor Tools</div>
+        <div class="sidebar-link" id="sb-myLectures" onclick="showSection('myLectures',this)">
+          <span class="icon">📤</span> My Lectures
+        </div>
+        <div class="sidebar-link" id="sb-analytics" onclick="showSection('analytics',this)">
+          <span class="icon">📈</span> Analytics
+        </div>
       </div>
       <div style="flex:1"></div>
       <div class="sidebar-link" onclick="GS.logout()" style="margin-bottom:0.5rem">
@@ -99,12 +115,153 @@
         </div>
       </div>
 
+      <!-- Rewards Section -->
+      <div id="section-rewards" style="display:none">
+        <div class="dash-header">
+          <h1 class="dash-greeting">🎁 My Rewards</h1>
+          <p class="dash-sub" id="rewardsSub">Complete challenges and earn coupons!</p>
+        </div>
+
+        <!-- Mentor Leaderboard (only for mentors) -->
+        <div id="mentorRewardBlock" style="display:none">
+          <div class="dash-section-title animate-in"><span>🏆 Mentor Leaderboard — Gift Vouchers</span></div>
+          <div class="rewards-leaderboard animate-in" id="leaderboardGrid"></div>
+        </div>
+
+        <!-- Student Challenges -->
+        <div id="studentRewardBlock">
+          <div class="dash-section-title animate-in"><span>🎯 Your Challenges</span></div>
+          <div class="rewards-challenges animate-in" id="challengesGrid"></div>
+
+          <!-- Earned Coupons -->
+          <div class="dash-section-title animate-in" style="margin-top:2rem"><span>🎟️ Your Earned Coupons</span></div>
+          <div class="rewards-coupons animate-in" id="couponsGrid"></div>
+        </div>
+      </div>
+
+      <!-- Coin Wallet Section -->
+      <div id="section-wallet" style="display:none">
+        <div class="dash-header">
+          <h1 class="dash-greeting">🪙 Coin Wallet</h1>
+          <p class="dash-sub">Your GyanSetu coins — earn by learning, withdraw as real money.</p>
+        </div>
+        <div class="wallet-card animate-in">
+          <div class="wallet-bal-label">Total Balance</div>
+          <div class="wallet-bal" id="walletBalance">0</div>
+          <div class="wallet-coins-label">GyanCoins</div>
+          <div class="wallet-rupee" id="walletRupees">₹0</div>
+          <div class="wallet-info">1000 coins = ₹10 · Min withdrawal: 1000 coins</div>
+          <button class="btn btn-primary" id="withdrawBtn" onclick="openWithdrawalModal()" disabled>💸 Withdraw ₹10</button>
+        </div>
+        <div class="dash-section-title animate-in" style="margin-top:2rem"><span>📜 Transaction History</span></div>
+        <div class="coin-history animate-in" id="coinHistory"></div>
+      </div>
+
+      <!-- Certificates Section -->
+      <div id="section-certificates" style="display:none">
+        <div class="dash-header">
+          <h1 class="dash-greeting">🎓 My Certificates</h1>
+          <p class="dash-sub">Download certificates for courses you've completed.</p>
+        </div>
+        <div class="certs-grid animate-in" id="certificatesGrid"></div>
+      </div>
+
+      <!-- Mentor: My Lectures Section -->
+      <div id="section-myLectures" style="display:none">
+        <div class="dash-header">
+          <h1 class="dash-greeting">📤 My Lectures</h1>
+          <p class="dash-sub">Upload and manage your lectures. Earn 200 coins per upload.</p>
+        </div>
+
+        <!-- Upload Form -->
+        <div class="mentor-upload-card animate-in">
+          <h2 class="mentor-section-h2">Upload New Lecture</h2>
+          <form id="uploadLectureForm" class="mentor-upload-form">
+            <div class="form-group">
+              <label class="form-label">Lecture Title *</label>
+              <input type="text" name="lectureTitle" class="form-input" placeholder="e.g. Introduction to Python" required/>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+              <div class="form-group">
+                <label class="form-label">Domain *</label>
+                <select name="lectureDomain" class="form-input" required>
+                  <option value="">Select domain…</option>
+                  <option>Technology</option><option>Finance</option><option>Wellness</option>
+                  <option>Arts &amp; Crafts</option><option>Music</option><option>Language</option>
+                  <option>Cooking</option><option>Business</option><option>Education</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Lecture Type *</label>
+                <div class="mentor-type-radio">
+                  <label><input type="radio" name="lectureType" value="free" checked/> 🆓 Free</label>
+                  <label><input type="radio" name="lectureType" value="paid"/> 💎 Paid</label>
+                </div>
+              </div>
+            </div>
+            <div class="form-group" id="priceRow" style="display:none">
+              <label class="form-label">Price (₹)</label>
+              <input type="number" name="lecturePrice" class="form-input" placeholder="e.g. 499" min="1"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">YouTube URL *</label>
+              <input type="url" name="lectureUrl" class="form-input" placeholder="https://youtube.com/watch?v=…" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Description</label>
+              <textarea name="lectureDesc" class="form-input" rows="3" placeholder="Brief description of this lecture…" style="resize:vertical"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">📤 Upload Lecture (+200 coins)</button>
+          </form>
+        </div>
+
+        <!-- Lecture Table -->
+        <div class="dash-section-title animate-in" style="margin-top:2rem"><span>Your Uploaded Lectures</span></div>
+        <div id="mentorLecturesTable" class="animate-in"></div>
+      </div>
+
+      <!-- Mentor: Analytics Section -->
+      <div id="section-analytics" style="display:none">
+        <div class="dash-header">
+          <h1 class="dash-greeting">📈 Student Analytics</h1>
+          <p class="dash-sub">See how your lectures are performing.</p>
+        </div>
+        <div id="studentAnalyticsArea" class="animate-in"></div>
+      </div>
+
     </main>
   </div>
 </div>
 
+<!-- WITHDRAWAL MODAL -->
+<div class="modal-overlay" id="withdrawalModal">
+  <div class="modal" style="max-width:440px">
+    <button class="modal-close">✕</button>
+    <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:0.25rem">💸 Withdraw ₹10</h2>
+    <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:1.5rem">1000 coins will be deducted. Payment in 2-3 business days.</p>
+    <form id="withdrawalForm">
+      <div class="form-group">
+        <label class="form-label">Payment Method</label>
+        <select name="payMethod" class="form-input">
+          <option value="UPI">UPI</option>
+          <option value="Bank Transfer">Bank Transfer</option>
+          <option value="Paytm">Paytm Wallet</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">UPI ID / Account Number</label>
+        <input type="text" name="payDetail" class="form-input" placeholder="yourname@upi or account number" required/>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%">Confirm Withdrawal</button>
+    </form>
+  </div>
+</div>
+
 <script src="js/global.js"></script>
+<script src="js/rewards.js"></script>
+<script src="js/chatbot.js"></script>
 <script src="js/courses.js"></script>
+<script src="js/mentor-dashboard.js"></script>
 <script>
 const COURSE_COLORS_DASH = {
   Technology:'linear-gradient(135deg,#1e3a5f,#0d1a2e)',
@@ -131,8 +288,27 @@ document.addEventListener('DOMContentLoaded', () => {
       : "Here's what's happening on your learning journey.";
 
   renderDashboard();
+  renderRewards();
+
+  // Show mentor sidebar if mentor
+  if (user.role === 'mentor') {
+    const mLinks = document.getElementById('mentorSidebarLinks');
+    if (mLinks) mLinks.style.display = 'block';
+    // Update overview stat labels for mentor
+    const stat4 = document.querySelector('.dash-stat-card:nth-child(4) .lbl');
+    if (stat4) stat4.textContent = 'GyanCoins';
+    const stat4val = document.querySelector('.dash-stat-card:nth-child(4) .val');
+    if (stat4val) { stat4val.id = 'coinStatVal'; stat4val.textContent = GS.getCoins().toLocaleString(); }
+  } else {
+    // For students, show coin balance in stat 4
+    const stat4val = document.querySelector('.dash-stat-card:nth-child(4) .val');
+    if (stat4val) { stat4val.id = 'coinStatVal'; stat4val.textContent = GS.getCoins().toLocaleString(); }
+    const stat4lbl = document.querySelector('.dash-stat-card:nth-child(4) .lbl');
+    if (stat4lbl) stat4lbl.textContent = 'GyanCoins';
+  }
 });
 
+/* ---- Dashboard ---- */
 function renderDashboard() {
   const user = GS.getUser();
   const enrolled = user.enrolled || [];
@@ -142,10 +318,8 @@ function renderDashboard() {
   document.getElementById('completedCount').textContent = enrolled.filter(id => (progress[id] || 0) >= 100).length;
   document.getElementById('hoursCount').textContent = Math.floor(enrolled.length * 3.5);
 
-  // Continue learning grid
   const grid = document.getElementById('enrolledCoursesGrid');
   const enrolledCourses = COURSES.filter(c => enrolled.includes(c.id)).slice(0, 4);
-
   if (enrolledCourses.length === 0) {
     grid.innerHTML = `<div style="grid-column:1/-1;padding:2rem;text-align:center;color:var(--text-muted)">
       <p>No courses yet. <a href="courses.html" style="color:var(--primary-light);font-weight:600">Browse courses →</a></p>
@@ -166,7 +340,6 @@ function renderDashboard() {
     }).join('');
   }
 
-  // Recommended
   const recGrid = document.getElementById('recommendedGrid');
   const notEnrolled = COURSES.filter(c => !enrolled.includes(c.id)).slice(0, 4);
   recGrid.innerHTML = notEnrolled.map(c => {
@@ -180,7 +353,6 @@ function renderDashboard() {
     </div>`;
   }).join('');
 
-  // All enrolled section
   const allGrid = document.getElementById('allEnrolledGrid');
   if (enrolled.length === 0) {
     document.getElementById('noCoursesMsg').style.display = 'block';
@@ -202,11 +374,143 @@ function renderDashboard() {
   }
 }
 
-function showSection(name) {
-  document.querySelectorAll('[id^="section-"]').forEach(el => el.style.display = 'none');
+/* ---- Rewards ---- */
+function renderRewards() {
+  const user = GS.getUser();
+  if (!user) return;
+
+  const challenges   = GS.getChallenges();
+  const coupons      = GS.getCoupons();
+  const leaderboard  = GS.getMentorLeaderboard();
+
+  // Mentor leaderboard (only if mentor role)
+  if (user.role === 'mentor') {
+    document.getElementById('mentorRewardBlock').style.display = 'block';
+    const lb = document.getElementById('leaderboardGrid');
+    lb.innerHTML = leaderboard.map((m, i) => {
+      const reward = MENTOR_REWARDS[i];
+      const isMe = m.name.toLowerCase() === user.name.toLowerCase();
+      return `<div class="reward-leader-card ${isMe ? 'is-me' : ''}">
+        <div class="reward-rank">${reward.label}</div>
+        <div class="reward-mentor-avatar">${m.avatar}</div>
+        <div class="reward-mentor-name">${m.name}</div>
+        <div class="reward-mentor-score">⭐ ${m.rating} · ${m.reviews} reviews</div>
+        <div class="reward-voucher">${reward.voucher}</div>
+        ${isMe ? `<div class="reward-code">Your Code: <strong>${reward.code}</strong></div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  // Student challenges
+  const chGrid = document.getElementById('challengesGrid');
+  chGrid.innerHTML = STUDENT_CHALLENGES.map(ch => {
+    const done = !!challenges[ch.id];
+    return `<div class="reward-challenge-card ${done ? 'done' : ''}">
+      <div class="reward-ch-icon">${ch.icon}</div>
+      <div class="reward-ch-info">
+        <div class="reward-ch-label">${ch.label}</div>
+        <div class="reward-ch-reward">🎁 ${ch.reward}</div>
+      </div>
+      <div class="reward-ch-status">
+        ${done
+          ? '<span class="reward-done-badge">✓ Done</span>'
+          : `<button class="btn btn-sm btn-outline" onclick="markChallengeDone('${ch.id}',this)">Mark Done</button>`
+        }
+      </div>
+    </div>`;
+  }).join('');
+
+  // Coupons
+  const cpGrid = document.getElementById('couponsGrid');
+  if (coupons.length === 0) {
+    cpGrid.innerHTML = `<div class="reward-no-coupons">
+      <div style="font-size:2.5rem;margin-bottom:0.75rem">🎟️</div>
+      <p>Complete challenges above to earn coupons!</p>
+    </div>`;
+  } else {
+    cpGrid.innerHTML = coupons.map(code => `
+      <div class="reward-coupon-card">
+        <div class="reward-coupon-icon">🎟️</div>
+        <div class="reward-coupon-code">${code}</div>
+        <button class="reward-copy-btn" onclick="copyCoupon('${code}',this)">📋 Copy</button>
+      </div>`).join('');
+  }
+}
+
+function markChallengeDone(id, btn) {
+  GS.completeChallenge(id);
+  renderRewards();
+  showToast('Challenge Complete! 🎉', 'Your coupon has been added!', 'success');
+}
+
+function copyCoupon(code, btn) {
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => btn.textContent = '📋 Copy', 2000);
+  });
+}
+
+/* ---- Section switcher ---- */
+function showSection(name, el) {
+  document.querySelectorAll('[id^="section-"]').forEach(s => s.style.display = 'none');
   document.getElementById(`section-${name}`).style.display = 'block';
-  document.querySelectorAll('.sidebar-link').forEach(el => el.classList.remove('active'));
-  event.currentTarget.classList.add('active');
+  document.querySelectorAll('.sidebar-link').forEach(s => s.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (name === 'rewards') renderRewards();
+  if (name === 'wallet') renderWalletSection();
+  if (name === 'certificates') renderCertificatesSection();
+  if (name === 'analytics') { if (typeof renderStudentAnalytics === 'function') renderStudentAnalytics(); }
+  if (name === 'myLectures') { if (typeof renderMentorLectures === 'function') { renderMentorLectures(); renderMentorOverview(); } }
+}
+
+/* ---- Wallet section (delegated to mentor-dashboard.js helpers) ---- */
+function renderWalletSection() {
+  if (typeof renderWallet === 'function') renderWallet();
+  else {
+    const coins = GS.getCoins();
+    const balEl = document.getElementById('walletBalance');
+    const rupeeEl = document.getElementById('walletRupees');
+    if (balEl) balEl.textContent = coins.toLocaleString();
+    if (rupeeEl) rupeeEl.textContent = '\u20b9' + Math.floor(coins / 100);
+    const withdrawBtn = document.getElementById('withdrawBtn');
+    if (withdrawBtn) withdrawBtn.disabled = coins < 1000;
+  }
+}
+
+/* ---- Certificates section ---- */
+function renderCertificatesSection() {
+  const grid = document.getElementById('certificatesGrid');
+  if (!grid) return;
+  const certs = GS.getCertificates();
+  if (!certs.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:4rem;color:var(--text-muted)">
+      <div style="font-size:3rem;margin-bottom:1rem">🎓</div>
+      <h3 style="margin-bottom:0.5rem">No certificates yet</h3>
+      <p>Complete a course to earn your first certificate!</p>
+      <a href="courses.html" class="btn btn-primary" style="margin-top:1.5rem">Browse Courses</a>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = certs.map(c => {
+    const certUrl = `certificate.html?student=${encodeURIComponent(c.studentName)}&course=${encodeURIComponent(c.courseName)}&mentor=${encodeURIComponent(c.mentorName)}&date=${encodeURIComponent(c.date)}`;
+    return `<div class="cert-card">
+      <div class="cert-card-icon">🎓</div>
+      <div class="cert-card-title">${c.courseName}</div>
+      <div class="cert-card-sub">by ${c.mentorName}</div>
+      <div class="cert-card-date">📅 ${c.date}</div>
+      <a href="${certUrl}" class="btn btn-primary btn-sm" style="margin-top:1rem;width:100%;text-align:center">👁 View Certificate</a>
+    </div>`;
+  }).join('');
+}
+
+/* ---- Withdrawal modal helpers (called from HTML onclick) ---- */
+function openWithdrawalModal() {
+  if (typeof renderWallet === 'function') {} // already defined in mentor-dashboard.js
+  else {
+    const coins = GS.getCoins();
+    if (coins < 1000) { showToast('Not enough coins', `Need ${1000 - coins} more coins.`, 'warning'); return; }
+  }
+  openModal('withdrawalModal');
 }
 </script>
 </body>

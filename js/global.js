@@ -1,5 +1,8 @@
 // global.js — Shared utilities: auth state, navbar, toast, animations
 
+/* API base — switch to backend URL if running server */
+const GS_API_BASE = ''; // e.g. 'http://localhost:3001'
+
 /* ============================================================
    AUTH UTILITIES
    ============================================================ */
@@ -41,6 +44,79 @@ const GS = {
   getProgress(courseId) {
     const u = this.getUser();
     return (u && u.progress && u.progress[courseId]) || 0;
+  },
+
+  /* ---- COIN SYSTEM ---- */
+  _coinKey() { const u = this.getUser(); return u ? `gs_coins_${u.id}` : null; },
+  _histKey() { const u = this.getUser(); return u ? `gs_coin_history_${u.id}` : null; },
+
+  getCoins() {
+    const k = this._coinKey(); if (!k) return 0;
+    return parseInt(localStorage.getItem(k) || '0');
+  },
+  saveCoins(n) {
+    const k = this._coinKey(); if (!k) return;
+    localStorage.setItem(k, String(n));
+    // also sync into user object
+    const u = this.getUser(); if (u) { u.coins = n; this.saveUser(u); }
+  },
+  getCoinHistory() {
+    const k = this._histKey(); if (!k) return [];
+    try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; }
+  },
+  addCoins(amount, reason = '') {
+    const bal = this.getCoins() + amount;
+    this.saveCoins(bal);
+    const hist = this.getCoinHistory();
+    hist.unshift({ type: 'credit', amount, reason, date: new Date().toISOString(), balance: bal });
+    const k = this._histKey(); if (k) localStorage.setItem(k, JSON.stringify(hist.slice(0, 100)));
+    return bal;
+  },
+  deductCoins(amount, reason = '') {
+    const cur = this.getCoins();
+    if (cur < amount) return false;
+    const bal = cur - amount;
+    this.saveCoins(bal);
+    const hist = this.getCoinHistory();
+    hist.unshift({ type: 'debit', amount, reason, date: new Date().toISOString(), balance: bal });
+    const k = this._histKey(); if (k) localStorage.setItem(k, JSON.stringify(hist.slice(0, 100)));
+    return bal;
+  },
+
+  /* ---- MENTOR EARNINGS ---- */
+  getMentorEarnings() {
+    const u = this.getUser(); if (!u) return { totalCoins: 0, totalStudents: 0, uploads: 0 };
+    try { return JSON.parse(localStorage.getItem(`gs_mentor_earnings_${u.id}`)) || { totalCoins: 0, totalStudents: 0, uploads: 0 }; } catch { return { totalCoins: 0, totalStudents: 0, uploads: 0 }; }
+  },
+  saveMentorEarnings(data) {
+    const u = this.getUser(); if (!u) return;
+    localStorage.setItem(`gs_mentor_earnings_${u.id}`, JSON.stringify(data));
+  },
+
+  /* ---- CERTIFICATES ---- */
+  getCertificates() {
+    const u = this.getUser(); if (!u) return [];
+    try { return JSON.parse(localStorage.getItem(`gs_certificates_${u.id}`)) || []; } catch { return []; }
+  },
+  issueCertificate(courseId, courseName, mentorName) {
+    const u = this.getUser(); if (!u) return;
+    const certs = this.getCertificates();
+    if (certs.find(c => c.courseId === courseId)) return; // already issued
+    const cert = { courseId, courseName, mentorName, studentName: u.name, date: new Date().toLocaleDateString('en-IN', { year:'numeric', month:'long', day:'numeric' }), issuedAt: new Date().toISOString() };
+    certs.push(cert);
+    localStorage.setItem(`gs_certificates_${u.id}`, JSON.stringify(certs));
+    return cert;
+  },
+
+  /* ---- API HELPER (backend first, localStorage fallback) ---- */
+  async apiCall(method, endpoint, data = null) {
+    if (!GS_API_BASE) return null;
+    try {
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (data) opts.body = JSON.stringify(data);
+      const res = await fetch(GS_API_BASE + endpoint, opts);
+      return await res.json();
+    } catch { return null; }
   }
 };
 
@@ -72,7 +148,6 @@ function buildNavbar(activePage) {
     { href: 'index.html', label: 'Home', id: 'home' },
     { href: 'courses.html', label: 'Courses', id: 'courses' },
     { href: 'lectures.html', label: 'Lectures', id: 'lectures' },
-    { href: 'mentor-connect.html', label: 'Mentor Connect', id: 'mentor-connect' },
     { href: 'about.html', label: 'About', id: 'about' },
   ];
 
@@ -163,7 +238,7 @@ function buildFooter() {
           <ul>
             <li><a href="courses.html">Browse Courses</a></li>
             <li><a href="lectures.html">Free Lectures</a></li>
-            <li><a href="mentor-connect.html">Find a Mentor</a></li>
+            <li><a href="#" onclick="document.getElementById('gsChatBubble').click();return false;">Find a Mentor 🤖</a></li>
           </ul>
         </div>
         <div class="footer-col">

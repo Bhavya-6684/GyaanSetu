@@ -172,6 +172,39 @@ function renderCourseLectures(courseId) {
         item.classList.add('active');
         const pct = Math.round(((currentIdx + 1) / lectures.length) * 100);
         GS.setProgress(courseId, pct);
+
+        // Award lecture coins (only first time clicking each lecture)
+        const doneKey = `gs_done_${courseId}_${currentIdx}`;
+        if (!localStorage.getItem(doneKey)) {
+          localStorage.setItem(doneKey, '1');
+          if (typeof GS.awardLectureCoins === 'function') GS.awardLectureCoins();
+        }
+
+        // Course completion
+        if (pct >= 100) {
+          const completedKey = `gs_completed_${courseId}`;
+          if (!localStorage.getItem(completedKey)) {
+            localStorage.setItem(completedKey, '1');
+            // Find course info
+            const allCourses = typeof COURSES !== 'undefined' ? COURSES : [];
+            const course = allCourses.find(c => c.id === courseId) || { title: courseId, instructor: 'GyanSetu Mentor' };
+            if (typeof GS.awardCourseCoins === 'function') GS.awardCourseCoins(course.title);
+            if (typeof GS.issueCertificate === 'function') {
+              GS.issueCertificate(courseId, course.title, course.instructor);
+            }
+            const user = GS.getUser();
+            const certUrl = `certificate.html?student=${encodeURIComponent(user ? user.name : 'Student')}&course=${encodeURIComponent(course.title)}&mentor=${encodeURIComponent(course.instructor)}&date=${encodeURIComponent(new Date().toLocaleDateString('en-IN', {year:'numeric',month:'long',day:'numeric'}))}`;
+            // Show completion toast with certificate button
+            const existing = document.querySelector('.toast');
+            if (existing) existing.remove();
+            const toast = document.createElement('div');
+            toast.className = 'toast success show';
+            toast.style.cssText = 'top:auto;bottom:2rem;right:2rem;max-width:380px';
+            toast.innerHTML = `<span class="toast-icon">🎓</span><div><div class="toast-title">Course Complete!</div><div class="toast-msg">You've earned a certificate! <a href="${certUrl}" style="color:#7c5cfc;font-weight:700;text-decoration:underline">View Certificate 🎓</a></div></div>`;
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 8000);
+          }
+        }
       });
     });
     listEl.querySelectorAll('.lecture-item.locked').forEach(item => {

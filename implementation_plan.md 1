@@ -1,0 +1,104 @@
+# GyanSetu — AI Chatbot, Reward System & Mentor Chat Integration
+
+## Overview
+
+Replace the standalone Mentor Connect page with a fully integrated AI chatbot assistant that handles:
+- General platform help (customer care)
+- Bilingual support (English + Hindi)
+- Mentor-finding by domain (integrated from mentor-connect)
+- Inline chat popup with mentor after finding one
+- FaceTime-style video call button (mentor-only view)
+- Reward system: Gift vouchers for top mentors, challenge coupons for students
+
+---
+
+## Proposed Changes
+
+### 1. `js/global.js` — [MODIFY]
+- Remove `mentor-connect` from `navLinks` array
+- Remove `Find a Mentor` link from footer
+- Add `initChatbot()` call in `DOMContentLoaded`
+- Build the **chatbot widget HTML** directly in `buildNavbar()` (appended to body)
+
+### 2. `js/chatbot.js` — [NEW]
+Core chatbot logic file. Loaded on every page via `global.js` script tag.
+
+**Features:**
+- **Language detection** – detects Hindi/Hinglish keywords, responds bilingually
+- **Intent recognition** – keyword-based NLP for: help, courses, mentor request, rewards, challenges, greetings, navigation
+- **Mentor finder** – parses domain from message, returns matching mentors with "Chat with Mentor" buttons
+- **Mentor chat popup** – when student clicks "Chat with Mentor", opens a floating modal with full chat UI (auto-replies from existing `MENTORS` data)
+- **FaceTime button** – rendered inside mentor chat popup ONLY for mentor-role users (`user.role === 'mentor'`)
+- **Reward system queries** – chatbot explains reward system, shows current user's points/rank
+
+**Chatbot data (embedded in chatbot.js):**
+- Re-uses `MENTORS` data structure (copy from mentor-connect.js, which will be kept as a data source but its page won't appear in nav)
+- Knowledge base: 40+ intent patterns in English + Hindi
+
+### 3. `css/chatbot.css` — [NEW]
+Styles for:
+- Floating chat button (bottom-right, animated pulse)
+- Chat window (slide-up panel, glassmorphism)
+- Message bubbles (sent/received)
+- Mentor result cards inside chat
+- Mentor chat popup (full-screen overlay modal)
+- FaceTime button styling (mentor-only, green)
+- Reward dashboard inside chat
+
+### 4. `js/rewards.js` — [NEW]
+Reward system logic:
+- **Mentor rewards**: Calculate rank from review count + rating → top 3 get gift voucher badges shown in chatbot
+- **Student challenges**: 5 daily challenges (watch a lecture, enroll in a course, complete a lesson, chat with a mentor, earn a star rating). On completion → award coupon code
+- `GS.getRewards()` / `GS.saveRewards()` helpers
+- `GS.getChallenges()` / `GS.updateChallenge()` helpers
+
+### 5. `index.html` (and all HTML pages) — [MODIFY]
+- Add `<link rel="stylesheet" href="css/chatbot.css"/>` to all pages
+- Add `<script src="js/chatbot.js"></script>` and `<script src="js/rewards.js"></script>` to all pages
+
+### 6. `mentor-connect.html` — keep file (don't break anything) but it won't appear in nav
+
+---
+
+## Key Technical Decisions
+
+> [!IMPORTANT]
+> The chatbot works entirely client-side using localStorage and embedded knowledge base — no external AI API required. Smart regex-based NLP handles laymen's language in both English and Hindi.
+
+> [!NOTE]
+> The mentor chat popup re-uses the same `MENTORS` data already present in mentor-connect.js. The chatbot.js file will have its own copy so it works on all pages without depending on mentor-connect.js being loaded.
+
+> [!NOTE]
+> FaceTime feature is UI-only (simulated) since no WebRTC backend exists. It shows a "Starting video call..." message and could be extended with real WebRTC later.
+
+---
+
+## Reward System Design
+
+### Mentor Rewards (Gift Vouchers)
+| Rank | Requirement | Reward |
+|------|-------------|--------|
+| 🥇 1st | Highest (rating × reviews) | ₹500 Amazon Gift Voucher |
+| 🥈 2nd | Second highest | ₹300 Flipkart Voucher |
+| 🥉 3rd | Third highest | ₹200 Swiggy Voucher |
+
+### Student Challenges (Coupons)
+| Challenge | Reward |
+|-----------|--------|
+| Watch first lecture | 10% off coupon |
+| Enroll in a course | Free resource pack |
+| Complete a course module | ₹50 Paytm coupon |
+| Chat with a mentor | Study kit coupon |
+| Get 5-star rating | Premium badge + ₹100 voucher |
+
+---
+
+## Verification Plan
+
+- Open site → chatbot bubble visible bottom-right on all pages
+- Type "I need a mentor for technology" → get mentor cards with Chat button
+- Click Chat → mentor popup opens, messages work
+- Login as mentor role → FaceTime button appears in mentor chat popup
+- Login as student role → FaceTime button hidden
+- Type "mujhe help chahiye" (Hindi) → bot responds in Hindi
+- Check reward system via "show my rewards" message

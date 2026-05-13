@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Certificate of Completion — GyanSetu</title>
+  <meta name="description" content="Download your GyanSetu Certificate of Completion."/>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="css/pages.css"/>
+  <style>
+    .cert-page { min-height: 100vh; background: var(--grad-hero); display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem 4rem; }
+    .cert-controls { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-bottom: 2rem; margin-top: 1rem; }
+    .cert-canvas-wrap { box-shadow: 0 24px 80px rgba(0,0,0,0.5); border-radius: 16px; overflow: hidden; max-width: 100%; }
+    canvas { display: block; max-width: 100%; height: auto; }
+    .cert-share-row { display: flex; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap; justify-content: center; }
+    .cert-share-btn { background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--r-full); padding: 0.5rem 1.2rem; font-size: 0.82rem; font-weight: 600; cursor: pointer; color: var(--text); display: flex; align-items: center; gap: 0.4rem; transition: all var(--t); }
+    .cert-share-btn:hover { border-color: var(--primary); color: var(--primary-light); }
+    .cert-back { margin-bottom: 1.5rem; align-self: flex-start; margin-left: max(1rem, calc(50% - 420px)); }
+    @media (max-width: 600px) { .cert-back { margin-left: 0; } }
+  </style>
+</head>
+<body>
+<div class="cert-page">
+  <a href="dashboard.html" class="btn btn-ghost btn-sm cert-back">← Back to Dashboard</a>
+
+  <h1 style="font-size:clamp(1.5rem,3vw,2.2rem);font-weight:900;margin-bottom:0.3rem;text-align:center">🎓 Your Certificate</h1>
+  <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1rem;text-align:center">Congratulations on completing your course!</p>
+
+  <div class="cert-controls">
+    <button class="btn btn-primary" id="btnDownloadPng">⬇ Download PNG</button>
+    <button class="btn btn-outline" id="btnDownloadPdf">📄 Download PDF</button>
+    <button class="btn btn-ghost" id="btnPrint">🖨 Print</button>
+  </div>
+
+  <div class="cert-canvas-wrap">
+    <canvas id="certCanvas" width="1056" height="748"></canvas>
+  </div>
+
+  <div class="cert-share-row">
+    <button class="cert-share-btn" onclick="shareLinkedIn()">🔗 Share on LinkedIn</button>
+    <button class="cert-share-btn" onclick="shareTwitter()">𝕏 Share on Twitter</button>
+    <button class="cert-share-btn" onclick="copyLink()">📋 Copy Link</button>
+  </div>
+</div>
+
+<script src="js/global.js"></script>
+<script src="js/certificate.js"></script>
+</body>
+</html>
